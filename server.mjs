@@ -945,11 +945,22 @@ ${charList}
       const scenes = ep.scenes.filter(s => s.status === 'completed' && s.video_url).sort((a, b) => a.scene_number - b.scene_number);
       if (!scenes.length) return json(res, 400, { error: '没有已完成的视频' });
 
-      // 异步拼接
+      const body = await readJsonBody(req).catch(() => ({}));
+      let bgmFile = body.bgm_file || '';
+      if (!bgmFile && body.bgm_type !== 'none') {
+        bgmFile = pickBgmFile(script.genre || '');
+      }
+
+      // 异步拼接（带 BGM + 转场）
       const exportId = `exp_${randomUUID().slice(0, 8)}`;
       const exportPath = join(exportsDir, `${exportId}.mp4`);
 
-      concatVideos(scenes, exportPath).then(() => {
+      concatVideosWithTTS(scenes, exportPath, {
+        bgmFile,
+        bgmVolume: body.bgm_volume ?? 0.12,
+        transition: body.transition || 'fade',
+        transitionDuration: body.transition_duration ?? 0.8,
+      }).then(() => {
         console.log(`[Export] 完成: ${exportPath}`);
       }).catch(err => {
         console.error(`[Export] 失败:`, err.message);
