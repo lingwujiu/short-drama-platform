@@ -1,0 +1,333 @@
+{
+  "id": "scr_0c99e883",
+  "title": "霸总的替身新娘",
+  "synopsis": "平凡女孩林小夏因长相酷似豪门千金，被卷入一场商业联姻。冷面总裁顾承泽以为她是真正的联姻对象，却在日复一日的相处中，对这个冒牌新娘动了真心。当真相揭开，两人将何去何从？",
+  "genre": "都市",
+  "created_at": "2026-05-23T08:48:45.252Z",
+  "updated_at": "2026-05-23T13:50:53.750Z",
+  "characters": [
+    {
+      "id": "char_f9c1e51a",
+      "name": "顾承泽",
+      "description": "28岁，顾氏集团总裁，冷面霸总，英俊高大，剑眉星目，常年黑色西装，气场强大，实则内心温柔",
+      "reference_images": [],
+      "created_at": "2026-05-23T08:50:57.299Z",
+      "updated_at": "2026-05-23T08:50:57.299Z"
+    },
+    {
+      "id": "char_5040e03c",
+      "name": "林小夏",
+      "description": "24岁，平凡女孩，长相酷似豪门千金苏婉清，长发清秀，性格倔强善良，为救弟弟接受替身交易",
+      "reference_images": [],
+      "created_at": "2026-05-23T08:50:57.372Z",
+      "updated_at": "2026-05-23T08:50:57.372Z"
+    },
+    {
+      "id": "char_ebb2875c",
+      "name": "苏婉清",
+      "description": "24岁，苏家千金，林小夏的双胞胎姐妹（小时候走散），娇纵任性，不愿联姻出逃",
+      "reference_images": [],
+      "created_at": "2026-05-23T08:50:57.440Z",
+      "updated_at": "2026-05-23T08:50:57.440Z"
+    },
+    {
+      "id": "char_72fc948a",
+      "name": "赵秘书",
+      "description": "35岁，顾承泽的贴身秘书，精明能干，忠心耿耿，戴金丝眼镜",
+      "reference_images": [],
+      "created_at": "2026-05-23T08:50:57.502Z",
+      "updated_at": "2026-05-23T08:50:57.502Z"
+    }
+  ],
+  "episodes": [
+    {
+      "id": "ep_23817369",
+      "title": "第一集：命运的相遇",
+      "episode_number": 1,
+      "scenes": [
+        {
+          "id": "scn_8f109086",
+          "scene_number": 1,
+          "title": "雨夜街头",
+          "description": "",
+          "prompt": "A beautiful young woman with long black hair standing alone in the rain on a neon-lit city street at night, wearing a simple white dress, looking lost and vulnerable, cinematic lighting, rain reflections on wet pavement, 4K quality",
+          "engine": "happyhorse",
+          "mode": "t2v",
+          "model": "happyhorse-1.0-t2v",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_5040e03c"
+          ],
+          "task_id": "2e33b165-f858-474f-9eb6-e76448939a4d",
+          "status": "completed",
+          "video_url": "https://dashscope-a717.oss-accelerate.aliyuncs.com/1d/ac/20260523/d61897c7/14903365-metadata_video_720p_2e33b165-f858-474f-9eb6-e76448939a4d_refiner_watermark.mp4?Expires=1779630634&OSSAccessKeyId=LTAI5tPxpiCM2hjmWrFXrym1&Signature=GpdJUK4QHg5oPuMXeueWVpNCgDo%3D",
+          "error": null
+        },
+        {
+          "id": "scn_6c3e7b86",
+          "scene_number": 2,
+          "title": "豪车降临",
+          "description": "",
+          "prompt": "A luxury black Maybach sedan stopping in the rain, a tall handsome man in a tailored black suit stepping out, umbrella in hand, walking confidently toward the camera, city skyline in background, dramatic lighting, cinematic",
+          "engine": "happyhorse",
+          "mode": "t2v",
+          "model": "happyhorse-1.0-t2v",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 10,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_72fc948a"
+          ],
+          "task_id": "6f02afea-7784-4c1b-bd6f-c6ff7cd8a554",
+          "status": "completed",
+          "video_url": "https://dashscope-a717.oss-accelerate.aliyuncs.com/1d/4a/20260523/d61897c7/52107677-metadata_video_720p_6f02afea-7784-4c1b-bd6f-c6ff7cd8a554_refiner_watermark.mp4?Expires=1779630321&OSSAccessKeyId=LTAI5tPxpiCM2hjmWrFXrym1&Signature=LOT2QAaXmEZY5524pFObVTJOu6g%3D",
+          "error": null
+        },
+        {
+          "id": "scn_c562378c",
+          "scene_number": 3,
+          "title": "四目相对",
+          "description": "",
+          "prompt": "Close-up shot of a handsome CEO in a dark suit looking intensely at a beautiful young woman, their eyes meeting for the first time, rain falling around them, shallow depth of field, romantic atmosphere, cinematic color grading",
+          "engine": "happyhorse",
+          "mode": "t2v",
+          "model": "happyhorse-1.0-t2v",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_5040e03c"
+          ],
+          "task_id": "fa3910dd-e9e3-4dd5-80d9-f1670f0003e2",
+          "status": "completed",
+          "video_url": "https://dashscope-a717.oss-accelerate.aliyuncs.com/1d/c1/20260523/d61897c7/73763140-metadata_video_720p_fa3910dd-e9e3-4dd5-80d9-f1670f0003e2_refiner_watermark.mp4?Expires=1779621484&OSSAccessKeyId=LTAI5tPxpiCM2hjmWrFXrym1&Signature=Yc4C3RtKG0UKrRaWeOlY2z21%2FoI%3D",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "ep_40d46844",
+      "title": "第二集：替身入局",
+      "episode_number": 2,
+      "scenes": [
+        {
+          "id": "scn_5c2798a8",
+          "scene_number": 1,
+          "title": "豪门宅邸",
+          "description": "",
+          "prompt": "Exterior of a luxurious modern mansion with a long driveway, fountain in the center, manicured gardens, golden hour lighting, aerial establishing shot, cinematic wide angle",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "16:9",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_0623ed6b",
+          "scene_number": 2,
+          "title": "换装变身",
+          "description": "",
+          "prompt": "A young woman looking at herself in a full-length mirror, transforming from casual clothes into an elegant red evening gown, luxury walk-in closet with designer clothes and shoes, warm soft lighting, fashion magazine style",
+          "engine": "happyhorse",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_5040e03c"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_3ed86f87",
+          "scene_number": 3,
+          "title": "契约签订",
+          "description": "",
+          "prompt": "Close-up of a woman signing an important document on a mahogany desk, a man in suit standing behind her watching, luxury office with floor-to-ceiling windows overlooking city skyline, dramatic shadows, tense atmosphere",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_5040e03c",
+            "char_72fc948a"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "ep_56dcfde8",
+      "title": "第三集：暗生情愫",
+      "episode_number": 3,
+      "scenes": [
+        {
+          "id": "scn_a8aee208",
+          "scene_number": 1,
+          "title": "早餐时光",
+          "description": "",
+          "prompt": "A couple having breakfast together in a modern luxury kitchen, sunlight streaming through large windows, the man reading newspaper while the woman pours coffee, warm domestic atmosphere, soft natural lighting, 4K",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "16:9",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_5040e03c"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_f988f49f",
+          "scene_number": 2,
+          "title": "办公室风波",
+          "description": "",
+          "prompt": "A powerful CEO standing behind his desk in a glass-walled corner office, pointing angrily while a young woman stands her ground defiantly, city view behind them, dramatic tension, cinematic lighting",
+          "engine": "happyhorse",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_5040e03c",
+            "char_72fc948a"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_6e64f2cd",
+          "scene_number": 3,
+          "title": "雨中共伞",
+          "description": "",
+          "prompt": "A tall man holding an umbrella over a young woman as they walk together through a rainy garden, cherry blossoms falling, romantic slow motion, warm golden street lights, cinematic bokeh background",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 8,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_5040e03c"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "ep_292c6fe7",
+      "title": "第四集：信任的裂痕",
+      "episode_number": 4,
+      "scenes": [
+        {
+          "id": "scn_79172eea",
+          "scene_number": 1,
+          "title": "办公室的疑云",
+          "description": "顾承泽在自己的办公室里，仔细查看关于林小夏的背景资料。资料中显示的贫困家境和简单履历，与他印象中苏婉清所接受的精英教育存在微妙但不容忽视的差异。他眉头紧锁，若有所思。赵秘书适时地递上一份新的调查文件，内容显示林小夏的弟弟近期有一笔来路不明、恰好能覆盖巨额医药费的汇款。",
+          "prompt": "A dimly lit, luxurious corner office at night. GU CHENGZE, a tall, imposing man in a sharp black suit, stands by the floor-to-ceiling window, the city lights illuminating his stern profile. He holds a tablet, scrolling through documents with a furrowed brow. On his large mahogany desk are scattered papers and photos. His personal secretary, ZHAO, a precise man with gold-rimmed glasses, stands respectfully nearby, holding a thin file folder. The atmosphere is tense and contemplative. GU's expression is a mix of suspicion and deep thought.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_72fc948a"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_ed404869",
+          "scene_number": 2,
+          "title": "厨房的温情与谎言",
+          "description": "清晨，阳光洒入顾家的开放式厨房。林小夏正在用心地为顾承泽准备早餐，试图用这种方式弥补内心的愧疚。她显得有些心神不宁，在摆盘时不慎被烫到了手指。闻声而来的顾承泽，自然而然地握住她的手查看伤势，动作温柔，眼神关切。这温馨的一刻让林小夏更加不知所措，她躲避着顾承泽的目光。",
+          "prompt": "Bright, airy modern kitchen in a high-end apartment. LIN XIAOXIA, a young woman with long hair and a simple, pretty face, is carefully arranging a plated breakfast. She accidentally touches a hot pan and flinches, sucking her finger. GU CHENGZE enters the kitchen casually, sees her injury, and instinctively reaches out, gently taking her hand to inspect the burn. His usually cold face shows unexpected tenderness. Close-up on LIN XIAOXIA's eyes, wide with a mix of surprise, guilt, and a flicker of emotion. Morning sunlight streams in, highlighting the steam rising from the food.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_5040e03c",
+            "char_f9c1e51a"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_6a85d5f6",
+          "scene_number": 3,
+          "title": "慈善晚宴的对峙",
+          "description": "顾承泽携林小夏出席一场慈善晚宴。在觥筹交错间，一位衣着华贵、面色不善的女士（苏婉清的贴身助理）径直走向他们。她故意提高音量，以“故人”的身份和苏婉清以前的琐事来试探和刁难林小夏。林小夏明显慌乱，对细节答非所问。在她几乎无法招架时，顾承泽上前一步，将她护在身后，用冰冷的目光和不容置疑的语气挡回了对方的追问，明确表示不希望自己的未婚妻被打扰。他的维护让林小夏既感动又心虚。",
+          "prompt": "A glamorous charity gala in a grand hotel ballroom, with crystal chandeliers and elegantly dressed guests. GU CHENGZE, looking powerful in a tailored tuxedo, stands with LIN XIAOXIA in a stunning but modest gown. A sophisticated woman in a expensive red dress (SU WANQING's assistant) approaches them with a false smile, speaking pointedly at LIN XIAOXIA. LIN looks panic-stricken, sweating slightly. Suddenly, GU CHENGZE steps slightly forward, placing a protective hand on LIN's back, his expression turning icy cold as he stares down the intruder. He speaks in a low, authoritative tone. The background guests watch with mild curiosity. The scene contrasts Lin's vulnerability with Gu's dominant protection.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_f9c1e51a",
+            "char_5040e03c"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

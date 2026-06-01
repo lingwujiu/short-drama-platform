@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>短剧创作平台</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px;
+      background: linear-gradient(135deg, #5B5BD6, #7D7DE8);
+      color: #fff; font-size: 11px; font-weight: 600;
+    }
+    .btn-ai {
+      background: linear-gradient(135deg, #5B5BD6, #7D7DE8);
+      color: #fff; border: none;
+    }
+    .btn-ai:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .ai-loading { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
+    .ai-loading .spinner {
+      width: 18px; height: 18px; border: 2px solid var(--line);
+      border-top-color: var(--brand); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>短剧创作平台</h1>
+    <nav>
+      <a href="/" class="active">剧本</a>
+      <a href="/dashboard.html">看板</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <h2 style="font-size:20px">我的剧本</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ai" onclick="openAIModal()">  AI 创建剧本</button>
+        <button class="btn btn-outline" onclick="openCreateModal()">+ 手动创建</button>
+      </div>
+    </div>
+
+    <div id="script-list" class="card-grid"></div>
+    <div id="empty-state" class="empty-state" style="display:none">
+      <p style="font-size:40px"> </p>
+      <p>还没有剧本，使用 AI 快速生成或手动创建</p>
+    </div>
+  </main>
+
+  <!-- 手动创建弹窗 -->
+  <div id="script-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">新建剧本</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>剧本名称</label>
+        <input type="text" id="script-title" placeholder="输入剧本名称...">
+      </div>
+      <div class="form-group">
+        <label>类型</label>
+        <select id="script-genre">
+          <option value="">请选择</option>
+          <option value="都市">都市</option><option value="古装">古装</option>
+          <option value="悬疑">悬疑</option><option value="喜剧">喜剧</option>
+          <option value="科幻">科幻</option><option value="爱情">爱情</option>
+          <option value="动作">动作</option><option value="恐怖">恐怖</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>简介</label>
+        <textarea id="script-synopsis" placeholder="输入剧情简介..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" id="modal-save-btn" onclick="saveScript()">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 创建弹窗 -->
+  <div id="ai-modal" class="modal-overlay">
+    <div class="modal" style="max-width:640px">
+      <div class="modal-header">
+        <h2>  AI 创建剧本</h2>
+        <button class="modal-close" onclick="closeAIModal()">&times;</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:16px">AI 将自动生成角色、分集和场景，包括英文视频生成提示词</p>
+      <div class="form-group">
+        <label>剧本标题 <span style="color:var(--red)">*</span></label>
+        <input type="text" id="ai-title" placeholder="如：霸总的替身新娘">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>类型</label>
+          <select id="ai-genre">
+            <option value="都市">都市</option><option value="古装">古装</option>
+            <option value="悬疑">悬疑</option><option value="喜剧">喜剧</option>
+            <option value="科幻">科幻</option><option value="爱情">爱情</option>
+            <option value="动作">动作</option><option value="恐怖">恐怖</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>集数</label>
+          <select id="ai-ep-count">
+            <option value="1">1集</option><option value="2">2集</option>
+            <option value="3" selected>3集</option><option value="5">5集</option>
+            <option value="8">8集</option><option value="10">10集</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>每集场景</label>
+          <select id="ai-scn-count">
+            <option value="2">2个</option><option value="3" selected>3个</option>
+            <option value="5">5个</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>剧情简介 <span style="font-size:12px;color:var(--text-3)">(可选，越详细生成越好)</span></label>
+        <textarea id="ai-synopsis" placeholder="描述你想要的剧情...留空则由 AI 自行构思" style="min-height:100px"></textarea>
+      </div>
+      <div id="ai-status" style="display:none;padding:12px;background:var(--input);border-radius:var(--r-sm);margin-bottom:12px">
+        <div class="ai-loading"><div class="spinner"></div><span id="ai-status-text">AI 正在创作中...</span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeAIModal()">取消</button>
+        <button class="btn btn-ai" id="ai-submit-btn" onclick="aiGenerate()">  开始生成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+  <script src="app.js"></script>
+  <script>
+    let editingScriptId = null;
+
+    async function loadScripts() {
+      try {
+        const scripts = await api('/api/scripts');
+        const list = document.getElementById('script-list');
+        const empty = document.getElementById('empty-state');
+        if (!scripts.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        list.innerHTML = scripts.map(s => {
+          const sceneCount = (s.episodes || []).reduce((n, ep) => n + (ep.scenes?.length || 0), 0);
+          const charCount = s.characters?.length || 0;
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+                <div>
+                  <h3 style="font-size:16px;margin-bottom:4px">${escHtml(s.title)}</h3>
+                  ${s.genre ? `<span class="tag">${escHtml(s.genre)}</span>` : ''}
+                </div>
+                <div style="display:flex;gap:4px">
+                  <button class="btn btn-outline btn-sm" onclick="openEditModal('${s.id}')">编辑</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteScript('${s.id}')">删除</button>
+                </div>
+              </div>
+              ${s.synopsis ? `<p style="font-size:13px;color:var(--text-2);margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escHtml(s.synopsis)}</p>` : ''}
+              <div style="display:flex;gap:16px;font-size:13px;color:var(--text-3)">
+                <span>${s.episodes?.length || 0} 集</span>
+                <span>${sceneCount} 场景</span>
+                <span>${charCount} 角色</span>
+              </div>
+              <a href="/script.html?id=${s.id}" class="btn btn-primary btn-sm" style="margin-top:12px;width:100%;justify-content:center">进入剧本</a>
+            </div>
+          `;
+        }).join('');
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    // 手动创建
+    function openCreateModal() {
+      editingScriptId = null;
+      document.getElementById('modal-title').textContent = '新建剧本';
+      document.getElementById('modal-save-btn').textContent = '创建';
+      document.getElementById('script-title').value = '';
+      document.getElementById('script-genre').value = '';
+      document.getElementById('script-synopsis').value = '';
+      document.getElementById('script-modal').classList.add('active');
+    }
+    async function openEditModal(id) {
+      try {
+        const s = await api(`/api/scripts/${id}`);
+        editingScriptId = id;
+        document.getElementById('modal-title').textContent = '编辑剧本';
+        document.getElementById('modal-save-btn').textContent = '保存';
+        document.getElementById('script-title').value = s.title;
+        document.getElementById('script-genre').value = s.genre || '';
+        document.getElementById('script-synopsis').value = s.synopsis || '';
+        document.getElementById('script-modal').classList.add('active');
+      } catch (err) { toast(err.message, 'error'); }
+    }
+    function closeModal() { document.getElementById('script-modal').classList.remove('active'); }
+    async function saveScript() {
+      const title = document.getElementById('script-title').value.trim();
+      if (!title) { toast('请输入剧本名称', 'error'); return; }
+      const data = { title, genre: document.getElementById('script-genre').value, synopsis: document.getElementById('script-synopsis').value.trim() };
+      try {
+        if (editingScriptId) { await api(`/api/scripts/${editingScriptId}`, { method: 'PUT', body: JSON.stringify(data) }); toast('已更新'); }
+        else { await api('/api/scripts', { method: 'POST', body: JSON.stringify(data) }); toast('已创建'); }
+        closeModal(); loadScripts();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+    async function deleteScript(id) {
+      if (!confirm('确定删除此剧本？')) return;
+      try { await api(`/api/scripts/${id}`, { method: 'DELETE' }); toast('已删除'); loadScripts(); }
+      catch (err) { toast(err.message, 'error'); }
+    }
+
+    // AI 创建
+    function openAIModal() {
+      document.getElementById('ai-title').value = '';
+      document.getElementById('ai-genre').value = '都市';
+      document.getElementById('ai-ep-count').value = '3';
+      document.getElementById('ai-scn-count').value = '3';
+      document.getElementById('ai-synopsis').value = '';
+      document.getElementById('ai-status').style.display = 'none';
+      document.getElementById('ai-submit-btn').disabled = false;
+      document.getElementById('ai-modal').classList.add('active');
+    }
+    function closeAIModal() { document.getElementById('ai-modal').classList.remove('active'); }
+
+    async function aiGenerate() {
+      const title = document.getElementById('ai-title').value.trim();
+      if (!title) { toast('请输入剧本标题', 'error'); return; }
+
+      const btn = document.getElementById('ai-submit-btn');
+      const statusDiv = document.getElementById('ai-status');
+      btn.disabled = true;
+      statusDiv.style.display = 'block';
+      document.getElementById('ai-status-text').textContent = 'AI 正在创作剧本...';
+
+      log('info', 'AI', `开始生成剧本: ${title}`);
+      try {
+        const result = await api('/api/scripts/ai-generate', {
+          method: 'POST',
+          body: JSON.stringify({
+            title,
+            genre: document.getElementById('ai-genre').value,
+            synopsis: document.getElementById('ai-synopsis').value.trim(),
+            episode_count: Number(document.getElementById('ai-ep-count').value),
+            scenes_per_episode: Number(document.getElementById('ai-scn-count').value),
+          }),
+        });
+        log('success', 'AI', `剧本「${result.title}」生成成功: ${result.episodes?.length || 0} 集, ${result.characters?.length || 0} 角色`);
+        toast(`AI 已创建「${result.title}」，共 ${result.episodes?.length || 0} 集`);
+        closeAIModal();
+        loadScripts();
+      } catch (err) {
+        log('error', 'AI', `剧本生成失败: ${err.message}`);
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        statusDiv.style.display = 'none';
+      }
+    }
+
+    loadScripts();
+  </script>
+</body>
+</html>

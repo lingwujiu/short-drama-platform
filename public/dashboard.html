@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>进度看板 - 短剧创作平台</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 16px; text-align: center;
+    }
+    .stat-card .num { font-size: 28px; font-weight: 700; line-height: 1.2; }
+    .stat-card .label { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+    .stat-card.green .num { color: var(--green); }
+    .stat-card.yellow .num { color: var(--yellow); }
+    .stat-card.red .num { color: var(--red); }
+    .stat-card.blue .num { color: var(--brand); }
+    .script-progress { margin-bottom: 12px; }
+    .script-progress .info { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/" style="color:inherit;text-decoration:none">短剧创作平台</a></h1>
+    <nav>
+      <a href="/">剧本</a>
+      <a href="/dashboard.html" class="active">看板</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 style="font-size:20px;margin-bottom:20px">进度看板</h2>
+    <div id="global-stats" class="stats-row"></div>
+    <h3 style="font-size:16px;margin-bottom:12px">各剧本进度</h3>
+    <div id="script-progress"></div>
+    <div id="no-data" class="empty-state" style="display:none">
+      <p style="font-size:32px"> </p>
+      <p>暂无数据</p>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toasts"></div>
+  <script src="app.js"></script>
+  <script>
+    async function loadDashboard() {
+      try {
+        const data = await api('/api/dashboard');
+        const g = data.global;
+
+        document.getElementById('global-stats').innerHTML = `
+          <div class="stat-card blue"><div class="num">${g.total}</div><div class="label">剧本数</div></div>
+          <div class="stat-card"><div class="num">${g.total_scenes}</div><div class="label">总场景</div></div>
+          <div class="stat-card"><div class="num">${g.draft}</div><div class="label">草稿</div></div>
+          <div class="stat-card yellow"><div class="num">${g.generating}</div><div class="label">生成中</div></div>
+          <div class="stat-card green"><div class="num">${g.completed}</div><div class="label">已完成</div></div>
+          <div class="stat-card red"><div class="num">${g.failed}</div><div class="label">失败</div></div>
+        `;
+
+        const progressDiv = document.getElementById('script-progress');
+        const noData = document.getElementById('no-data');
+        if (!data.scripts.length) {
+          progressDiv.innerHTML = '';
+          noData.style.display = 'block';
+          return;
+        }
+        noData.style.display = 'none';
+
+        progressDiv.innerHTML = data.scripts.map(s => {
+          const st = s.stats;
+          return `
+            <div class="card script-progress">
+              <div class="info">
+                <a href="/script.html?id=${s.id}" style="color:var(--brand);text-decoration:none;font-weight:500">${escHtml(s.title)}</a>
+                <span style="color:var(--text-3)">${st.progress}% (${st.completed}/${st.total})</span>
+              </div>
+              <div class="progress-bar"><div class="fill" style="width:${st.progress}%"></div></div>
+              <div style="display:flex;gap:12px;margin-top:6px;font-size:12px;color:var(--text-3)">
+                <span>草稿 ${st.draft}</span>
+                <span style="color:var(--yellow)">生成中 ${st.generating}</span>
+                <span style="color:var(--green)">完成 ${st.completed}</span>
+                <span style="color:var(--red)">失败 ${st.failed}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    loadDashboard();
+    // 自动刷新
+    setInterval(loadDashboard, 15000);
+  </script>
+</body>
+</html>

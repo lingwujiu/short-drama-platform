@@ -1,0 +1,231 @@
+{
+  "id": "scr_614670bc",
+  "title": "土克马的童年生活",
+  "synopsis": "土克马是一个生活在古代中国乡村的8岁男孩，天性好奇、勇敢。故事通过他的日常冒险、与朋友小明的互动、家庭的温暖以及爷爷的智慧教导，展现了他从童年到初步成长的过程。每一集都围绕一个主题，讲述土克马如何面对挑战、学习友谊、勇气和责任的真谛。",
+  "genre": "古装",
+  "created_at": "2026-05-23T09:47:16.890Z",
+  "updated_at": "2026-06-01T13:37:24.730Z",
+  "characters": [
+    {
+      "id": "char_b2c7f30b",
+      "name": "土克马",
+      "description": "一个8岁的男孩，圆脸，穿着朴素的古代布衣，性格天真、好奇、有时调皮，但内心善良，富有冒险精神。",
+      "reference_images": []
+    },
+    {
+      "id": "char_f5632911",
+      "name": "小明",
+      "description": "土克马的好朋友，年龄相仿，外向、聪明，总是和土克马一起玩耍和冒险，忠诚可靠。",
+      "reference_images": []
+    },
+    {
+      "id": "char_18e4dd9d",
+      "name": "父亲",
+      "description": "土克马的父亲，一个农民，勤劳、严肃但深爱家人，教导土克马农活和人生责任。",
+      "reference_images": []
+    },
+    {
+      "id": "char_cccc3c5d",
+      "name": "爷爷",
+      "description": "土克马的爷爷，年长智慧，喜欢讲故事，用寓言和经验教导土克马关于勇气和道德的道理。",
+      "reference_images": []
+    }
+  ],
+  "episodes": [
+    {
+      "id": "ep_82c5aa87",
+      "title": "第一集：童年序曲",
+      "episode_number": 1,
+      "scenes": [
+        {
+          "id": "scn_1fbf8f47",
+          "scene_number": 1,
+          "title": "清晨的呼唤",
+          "description": "土克马在清晨被母亲叫醒，阳光透过窗户洒进房间，他揉着眼睛起床，开始新的一天，展现家庭的温馨。",
+          "prompt": "A young boy waking up in a traditional Chinese rural house, morning sunlight streaming through the window, warm and cozy atmosphere, close-up shot of the boy's face transitioning to a wide shot of the room, cinematic lighting with soft golden tones.",
+          "engine": "happyhorse",
+          "mode": "t2v",
+          "model": "happyhorse-1.0-t2v",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [
+            "char_b2c7f30b",
+            "char_cccc3c5d"
+          ],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_98e68537",
+          "scene_number": 2,
+          "title": "村中的玩伴",
+          "description": "土克马和小明在村中广场上追逐嬉戏，周围是古老的房屋和树木，他们欢笑奔跑，体现童年的无忧无虑。",
+          "prompt": "Two young boys playing and chasing each other in a village square with ancient Chinese houses and trees in the background, sunny day, dynamic camera movement following the boys, joyful and lively atmosphere, cinematic style with vibrant colors.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_fb35535e",
+          "scene_number": 3,
+          "title": "爷爷的故事",
+          "description": "晚上，土克马坐在爷爷身边，爷爷在昏暗的油灯下讲述一个勇敢少年战胜困难的故事，土克马听得入迷。",
+          "prompt": "An elderly man and a young boy sitting by a fireplace in a dimly lit room, storytelling scene with warm candlelight casting shadows, close-up on the faces showing emotion and fascination, cinematic lighting and composition with a cozy ambiance.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "ep_5a891057",
+      "title": "第二集：冒险启程",
+      "episode_number": 2,
+      "scenes": [
+        {
+          "id": "scn_f2d3247e",
+          "scene_number": 1,
+          "title": "山林的召唤",
+          "description": "土克马和小明听闻山林中有宝藏，决定去探险。他们站在山林边缘，面对茂密的树林，既兴奋又紧张。",
+          "prompt": "Two boys standing at the edge of a dense forest, looking determined with backpacks, ancient Chinese countryside backdrop with rolling hills, morning mist swirling, wide shot showing the path ahead, cinematic suspenseful atmosphere with dramatic lighting.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_63ec1e69",
+          "scene_number": 2,
+          "title": "森林的考验",
+          "description": "在山林中，他们遇到一条湍急的河流，必须合作用一根倒下的树干过河，过程中经历惊险时刻。",
+          "prompt": "Two boys attempting to cross a fast-flowing river in a forest using a fallen log, tense moment with water splashing and sweat on their faces, dynamic camera angles from low to high, cinematic adventure style with intense lighting and natural sounds.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_bfa4517f",
+          "scene_number": 3,
+          "title": "归途的收获",
+          "description": "他们安全返回村庄，虽然没找到宝藏，但通过这次冒险学会了团队合作和面对恐惧，村民们欢迎他们。",
+          "prompt": "Boys returning to the village at sunset, tired but happy with smiles, villagers greeting them at the entrance, warm golden light casting long shadows, wide shot showing the village gate, cinematic reflective mood with a sense of accomplishment.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "ep_4a9483b7",
+      "title": "第三集：成长之光",
+      "episode_number": 3,
+      "scenes": [
+        {
+          "id": "scn_e2627cfc",
+          "scene_number": 1,
+          "title": "田间的责任",
+          "description": "土克马帮助父亲在田间劳作，学习种植水稻的知识，父亲耐心教导，土克马逐渐理解辛勤劳动的意义。",
+          "prompt": "A father and son working together in a rice field, using ancient Chinese farming tools, sunny day with clear sky, wide shot showing the expansive green field and distant mountains, cinematic representation of hard work and bonding.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_8870aed0",
+          "scene_number": 2,
+          "title": "朋友的和解",
+          "description": "土克马和小明因小事发生误会并争吵，后来在爷爷的开导下，他们通过真诚沟通和道歉，重新和好。",
+          "prompt": "Two boys having a heartfelt conversation under a large tree, resolving a conflict with emotional expressions, medium shot capturing their gestures and faces, natural lighting with dappled sunlight, cinematic emotional scene focusing on reconciliation.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        },
+        {
+          "id": "scn_f1d5bd8b",
+          "scene_number": 3,
+          "title": "家庭的温暖",
+          "description": "晚上，全家团聚吃晚饭，土克马分享他的成长经历和学到的教训，爷爷和父亲欣慰地点头，家庭氛围温馨。",
+          "prompt": "A family gathered around a wooden table for dinner in a traditional Chinese home, warm lantern light illuminating the room, close-up on smiling faces showing unity and love, cinematic family portrait with a cozy and heartfelt atmosphere.",
+          "engine": "seedance",
+          "mode": "t2v",
+          "model": "",
+          "resolution": "720p",
+          "ratio": "9:16",
+          "duration": 5,
+          "reference_images": [],
+          "characters_in_scene": [],
+          "task_id": null,
+          "status": "draft",
+          "video_url": null,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>场景编辑器 - 短剧创作平台</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .scene-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .scene-layout { grid-template-columns: 1fr; } }
+    .video-preview {
+      background: #000; border-radius: var(--r-lg); overflow: hidden;
+      aspect-ratio: 9/16; max-height: 500px; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto; width: 100%; max-width: 280px;
+    }
+    .video-preview video { width: 100%; height: 100%; object-fit: contain; }
+    .video-preview .placeholder { color: #666; font-size: 14px; }
+    .status-panel { padding: 16px; background: var(--input); border-radius: var(--r-md); }
+    .status-panel .status-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+    .btn-generate { font-size: 16px; padding: 12px 32px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/" style="color:inherit;text-decoration:none">短剧创作平台</a></h1>
+    <nav>
+      <a href="/">剧本</a>
+      <a href="/dashboard.html">看板</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom:16px">
+      <a id="back-link" style="color:var(--brand);text-decoration:none;font-size:14px">← 返回剧本</a>
+    </div>
+
+    <div class="scene-layout">
+      <!-- 左: 参数面板 -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h3 style="margin-bottom:16px">场景参数</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>场景标题</label>
+              <input type="text" id="field-title">
+            </div>
+            <div class="form-group">
+              <label>引擎</label>
+              <select id="field-engine" onchange="onEngineChange()">
+                <option value="happyhorse" selected>欢乐马 Happy Horse</option>
+                <option value="seedance">Seedance 2.0</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>模式</label>
+              <select id="field-mode"></select>
+            </div>
+            <div class="form-group">
+              <label>模型</label>
+              <input type="text" id="field-model" placeholder="留空使用默认模型">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>分辨率</label>
+              <select id="field-resolution">
+                <option value="480p">480p</option>
+                <option value="720p">720p</option>
+                <option value="1080p">1080p</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>比例</label>
+              <select id="field-ratio">
+                <option value="9:16">9:16 (竖屏)</option>
+                <option value="16:9">16:9 (横屏)</option>
+                <option value="1:1">1:1 (方形)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>时长</label>
+              <select id="field-duration">
+                <option value="3">3秒</option>
+                <option value="5">5秒</option>
+                <option value="8">8秒</option>
+                <option value="10">10秒</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>场景描述</label>
+            <textarea id="field-description" placeholder="场景描述..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>生成提示词</label>
+            <textarea id="field-prompt" placeholder="详细的视频生成提示词..." style="min-height:120px"></textarea>
+          </div>
+          <div class="form-group">
+            <label>参考图片 URL (每行一个)</label>
+            <textarea id="field-images" placeholder="https://..." style="min-height:60px"></textarea>
+          </div>
+          <div class="form-group">
+            <label>出场角色</label>
+            <div id="field-characters"></div>
+          </div>
+
+          <!-- 配音区域 -->
+          <div class="card" style="margin-top:16px;padding:16px;background:var(--input)">
+            <h4 style="margin-bottom:12px">配音设置</h4>
+            <div class="form-group">
+              <label>对白 / 旁白</label>
+              <textarea id="field-dialogue" placeholder="角色的对白或旁白文本，用于语音合成..." style="min-height:80px"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>音色</label>
+                <select id="field-tts-voice"></select>
+              </div>
+              <div class="form-group">
+                <label>语速</label>
+                <select id="field-tts-rate">
+                  <option value="-30%">很慢</option>
+                  <option value="-15%">较慢</option>
+                  <option value="+0%" selected>正常</option>
+                  <option value="+15%">较快</option>
+                  <option value="+30%">很快</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn btn-outline" onclick="doTTS()" id="btn-tts">生成配音</button>
+              <span id="tts-status" style="font-size:13px;color:var(--text-3)"></span>
+            </div>
+            <div id="tts-preview" style="margin-top:12px;display:none">
+              <audio id="tts-audio" controls style="width:100%"></audio>
+              <div style="font-size:12px;color:var(--text-3);margin-top:4px">
+                <span id="tts-duration"></span> | <span id="tts-words"></span> 字
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button class="btn btn-outline" onclick="saveScene()">保存</button>
+            <button class="btn btn-primary btn-generate" id="btn-generate" onclick="doGenerate()">生成视频</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右: 预览面板 -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h3 style="margin-bottom:16px">视频预览</h3>
+          <div class="video-preview" id="video-preview">
+            <span class="placeholder" id="video-placeholder">暂无视频</span>
+            <video id="video-player" controls style="display:none"></video>
+          </div>
+          <div class="status-panel" style="margin-top:16px">
+            <div class="status-line">
+              <strong>状态:</strong> <span id="status-badge"></span>
+            </div>
+            <div class="status-line" id="task-line" style="display:none">
+              <strong>任务ID:</strong> <code id="task-id" style="font-size:12px"></code>
+            </div>
+            <div class="status-line" id="error-line" style="display:none;color:var(--red)">
+              <strong>错误:</strong> <span id="error-msg"></span>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px" id="action-buttons"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toasts"></div>
+  <script src="app.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>

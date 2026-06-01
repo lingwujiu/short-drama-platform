@@ -1,0 +1,9 @@
+{
+  "name": "short-drama-platform",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "description": "短剧创作平台 - 剧本→分场→生成视频"
+}

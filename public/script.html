@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剧本详情 - 短剧创作平台</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--line); margin-bottom: 20px; }
+    .tab {
+      padding: 10px 20px; font-size: 14px; font-weight: 500;
+      color: var(--text-2); cursor: pointer; border-bottom: 2px solid transparent;
+      margin-bottom: -2px; transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text-1); }
+    .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .char-card-mini {
+      display: flex; gap: 12px; padding: 12px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      margin-bottom: 8px; background: var(--card);
+    }
+    .char-avatar-mini {
+      width: 56px; height: 56px; border-radius: var(--r-sm);
+      object-fit: cover; background: var(--input); flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px;
+      background: linear-gradient(135deg, #5B5BD6, #7D7DE8);
+      color: #fff; font-size: 11px; font-weight: 600;
+    }
+    .btn-ai { background: linear-gradient(135deg, #5B5BD6, #7D7DE8); color: #fff; border: none; }
+    .btn-ai:hover { opacity: 0.9; }
+    .ai-loading { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
+    .ai-loading .spinner { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* 灯箱 */
+    .lightbox { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; cursor: zoom-out; }
+    .lightbox.active { opacity: 1; pointer-events: auto; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: var(--r-md); }
+    .lightbox .close-btn { position: absolute; top: 16px; right: 20px; background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 24px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/" style="color:inherit;text-decoration:none">短剧创作平台</a></h1>
+    <nav>
+      <a href="/" class="active">剧本</a>
+      <a href="/dashboard.html">看板</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 剧本信息 -->
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;align-items:start;justify-content:space-between">
+        <div>
+          <h2 id="script-title" style="font-size:22px;margin-bottom:4px"></h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="script-genre" class="tag"></span>
+            <span id="script-stats" style="font-size:13px;color:var(--text-3)"></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="openEditScriptModal()">编辑</button>
+          <a id="dashboard-link" class="btn btn-outline btn-sm">看板</a>
+        </div>
+      </div>
+      <p id="script-synopsis" style="font-size:14px;color:var(--text-2);margin-top:12px"></p>
+    </div>
+
+    <!-- Tab 切换 -->
+    <div class="tabs">
+      <div class="tab active" data-tab="episodes">剧集</div>
+      <div class="tab" data-tab="characters">角色 <span id="char-count-badge"></span></div>
+    </div>
+
+    <!-- 剧集面板 -->
+    <div id="tab-episodes" class="tab-panel active">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <h3 style="font-size:18px">集数</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ai btn-sm" onclick="openAIEpisodeModal()">  AI 生成下一集</button>
+          <button class="btn btn-outline btn-sm" onclick="openEpisodeModal()">+ 手动添加</button>
+        </div>
+      </div>
+      <div id="episodes-container"></div>
+      <div id="no-episodes" class="empty-state" style="display:none">
+        <p style="font-size:32px"> </p>
+        <p>还没有集数，使用 AI 生成或手动添加</p>
+      </div>
+    </div>
+
+    <!-- 角色面板 -->
+    <div id="tab-characters" class="tab-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <h3 style="font-size:18px">角色</h3>
+        <button class="btn btn-outline btn-sm" onclick="openCharModal()">+ 添加角色</button>
+      </div>
+      <div id="char-list"></div>
+      <div id="no-chars" class="empty-state" style="display:none">
+        <p style="font-size:32px"> </p>
+        <p>还没有角色，AI 创建剧本时会自动生成</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 编辑剧本弹窗 -->
+  <div id="edit-script-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h2>编辑剧本</h2><button class="modal-close" onclick="closeEditScriptModal()">&times;</button></div>
+      <div class="form-group"><label>剧本名称</label><input type="text" id="edit-script-title"></div>
+      <div class="form-group"><label>类型</label><select id="edit-script-genre"><option value="">请选择</option><option value="都市">都市</option><option value="古装">古装</option><option value="悬疑">悬疑</option><option value="喜剧">喜剧</option><option value="科幻">科幻</option><option value="爱情">爱情</option><option value="动作">动作</option><option value="恐怖">恐怖</option><option value="其他">其他</option></select></div>
+      <div class="form-group"><label>简介</label><textarea id="edit-script-synopsis"></textarea></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeEditScriptModal()">取消</button><button class="btn btn-primary" onclick="updateScript()">保存</button></div>
+    </div>
+  </div>
+
+  <!-- 添加集数弹窗 -->
+  <div id="episode-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h2 id="episode-modal-title">添加集数</h2><button class="modal-close" onclick="closeEpisodeModal()">&times;</button></div>
+      <div class="form-group"><label>集数标题</label><input type="text" id="episode-title" placeholder="如: 第一集"></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeEpisodeModal()">取消</button><button class="btn btn-primary" onclick="saveEpisode()">添加</button></div>
+    </div>
+  </div>
+
+  <!-- AI 生成集数弹窗 -->
+  <div id="ai-episode-modal" class="modal-overlay">
+    <div class="modal" style="max-width:500px">
+      <div class="modal-header"><h2>  AI 生成下一集</h2><button class="modal-close" onclick="closeAIEpisodeModal()">&times;</button></div>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:16px">AI 将根据已有剧情自动生成下一集的场景和视频提示词</p>
+      <div class="form-group">
+        <label>每集场景数</label>
+        <select id="ai-ep-scn-count"><option value="2">2个</option><option value="3" selected>3个</option><option value="5">5个</option></select>
+      </div>
+      <div id="ai-ep-status" style="display:none;padding:12px;background:var(--input);border-radius:var(--r-sm);margin-bottom:12px">
+        <div class="ai-loading"><div class="spinner"></div><span id="ai-ep-status-text">AI 创作中...</span></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeAIEpisodeModal()">取消</button><button class="btn btn-ai" id="ai-ep-btn" onclick="aiGenerateEpisode()">  生成</button></div>
+    </div>
+  </div>
+
+  <!-- 添加场景弹窗 -->
+  <div id="scene-modal" class="modal-overlay">
+    <div class="modal" style="max-width:700px">
+      <div class="modal-header"><h2>添加场景</h2><button class="modal-close" onclick="closeSceneModal()">&times;</button></div>
+      <div class="form-row">
+        <div class="form-group"><label>场景标题</label><input type="text" id="scene-title" placeholder="如: 开场"></div>
+        <div class="form-group"><label>引擎</label><select id="scene-engine" onchange="onEngineChange()"><option value="happyhorse" selected>欢乐马 Happy Horse</option><option value="seedance">Seedance 2.0</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>模式</label><select id="scene-mode"></select></div>
+        <div class="form-group"><label>分辨率</label><select id="scene-resolution"><option value="480p">480p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>比例</label><select id="scene-ratio"><option value="9:16">9:16 (竖屏)</option><option value="16:9">16:9 (横屏)</option><option value="1:1">1:1 (方形)</option></select></div>
+        <div class="form-group"><label>时长</label><select id="scene-duration"><option value="3">3秒</option><option value="5" selected>5秒</option><option value="8">8秒</option><option value="10">10秒</option></select></div>
+      </div>
+      <div class="form-group"><label>场景描述</label><textarea id="scene-description" placeholder="场景描述..."></textarea></div>
+      <div class="form-group"><label>生成提示词</label><textarea id="scene-prompt" placeholder="详细的视频生成提示词..." style="min-height:100px"></textarea></div>
+      <div class="form-group"><label>对白 / 旁白</label><textarea id="scene-dialogue" placeholder="角色对白或旁白，用于配音..." style="min-height:60px"></textarea></div>
+      <div class="form-group"><label>参考图片 URL (每行一个)</label><textarea id="scene-images" placeholder="https://..." style="min-height:60px"></textarea></div>
+      <div class="form-group"><label>出场角色</label><div id="scene-characters"></div></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeSceneModal()">取消</button><button class="btn btn-primary" onclick="saveScene()">添加场景</button></div>
+    </div>
+  </div>
+
+  <!-- 角色编辑弹窗 -->
+  <div id="char-modal" class="modal-overlay">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-header"><h2 id="char-modal-title">添加角色</h2><button class="modal-close" onclick="closeCharModal()">&times;</button></div>
+      <div class="form-group"><label>角色名称</label><input type="text" id="char-name" placeholder="如: 小美"></div>
+      <div class="form-group"><label>角色描述</label><textarea id="char-desc" placeholder="外貌、性格等"></textarea></div>
+      <div class="form-group">
+        <label>参考图片 URL (每行一个)</label>
+        <textarea id="char-images" placeholder="https://..." style="min-height:60px"></textarea>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeCharModal()">取消</button><button class="btn btn-primary" onclick="saveChar()">保存</button></div>
+    </div>
+  </div>
+
+  <!-- 灯箱 -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <button class="close-btn" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+  <script src="app.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
