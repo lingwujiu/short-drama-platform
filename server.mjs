@@ -14,7 +14,7 @@ import {
   handleUploadVideo, handleUploadAudio,
   handleListLocalVideos, handleDeleteLocalVideo, handleServeUploadedMedia,
 } from './workbench-api.mjs';
-import { generateTTS, getTTSAudioPath, getTTSSrtPath, readSrtContent, VOICES, RATE_PRESETS } from './tts-service.mjs';
+import { generateTTS, generateTTSMulti, getTTSAudioPath, getTTSSrtPath, readSrtContent, assignVoiceByGender, TTS_ENGINES, VOICES, RATE_PRESETS } from './tts-service.mjs';
 import { pickBgmFile, listBgmFiles, TRANSITIONS, composeWithBgmAndTransition, buildSubtitleStyle } from './video-enhance.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -1109,11 +1109,12 @@ ${charList}
       if (!dialogue) return json(res, 400, { error: '请先填写对白/旁白文本' });
 
       try {
-        const ttsResult = await generateTTS({
+        const ttsResult = await generateTTSMulti({
           text: dialogue,
           voice: body.voice || scene.tts_voice || 'zh-CN-YunxiNeural',
           rate: body.rate || scene.tts_rate || '+0%',
           volume: body.volume || '+0%',
+          engine: body.engine || 'edgetts',
         });
         scene.tts_id = ttsResult.id;
         scene.tts_audio = ttsResult.audio_file;
@@ -1173,6 +1174,84 @@ ${charList}
         status: 'processing',
         message: '视频合成中（含配音字幕），请稍后查询结果',
         check_url: `/api/export/status/${exportId}`,
+      });
+    }
+
+
+    // ── 一键生产（全自动流水线：TTS配音 → 带BGM转场导出）──
+    const oneClickPattern = '/api/scripts/:id/episodes/:epId/one-click';
+    if ((params = matchRoute('POST', method, oneClickPattern, pathname))) {
+      const script = getScript(params.id);
+      if (!script) return json(res, 404, { error: '剧本不存在' });
+      const ep = script.episodes?.find(e => e.id === params.epId);
+      if (!ep) return json(res, 404, { error: '集数不存在' });
+      const body = await readJsonBody(req).catch(() => ({}));
+      const ttsEngine = body.tts_engine || 'edgetts';
+
+      // 收集需要处理的场景
+      const scenesWithVideo = ep.scenes.filter(s => s.status === 'completed' && s.video_url);
+      const scenesWithDialogue = scenesWithVideo.filter(s => s.dialogue);
+      if (!scenesWithVideo.length) return json(res, 400, { error: '没有已完成的视频场景' });
+
+      const jobId = `job_${randomUUID().slice(0, 8)}`;
+
+      // 异步执行流水线
+      (async () => {
+        try {
+          console.log(`[OneClick] 开始: ${jobId}, ${scenesWithDialogue.length} 个场景需要配音`);
+
+          // 为每个有对白的场景生成 TTS
+          for (const scn of scenesWithDialogue) {
+            if (scn.tts_id) continue; // 已有配音则跳过
+            const charIds = scn.characters_in_scene || [];
+            const charInfo = charIds.map(id => (script.characters || []).find(c => c.id === id)).filter(Boolean);
+            const voice = charInfo.length ? assignVoiceByGender(charInfo[0].description || '') : 'zh-CN-YunxiNeural';
+
+            try {
+              const ttsResult = await generateTTSMulti({
+                text: scn.dialogue,
+                voice,
+                rate: scn.tts_rate || '+0%',
+                engine: ttsEngine,
+              });
+              scn.tts_id = ttsResult.id;
+              scn.tts_audio = ttsResult.audio_file;
+              scn.tts_srt = ttsResult.srt_file;
+              scn.tts_duration_ms = ttsResult.duration_ms;
+              console.log(`[OneClick] 配音完成: ${scn.title}`);
+            } catch (err) {
+              console.warn(`[OneClick] 配音失败(${scn.title}): ${err.message}`);
+            }
+          }
+
+          script.updated_at = now();
+          saveScript(script);
+
+          // 导出带 BGM + 转场的视频
+          let bgmFile = body.bgm_file || '';
+          if (!bgmFile && body.bgm_type !== 'none') bgmFile = pickBgmFile(script.genre || '');
+
+          const exportId = `exp_${randomUUID().slice(0, 8)}`;
+          const exportPath = join(exportsDir, `${exportId}.mp4`);
+
+          await concatVideosWithTTS(scenesWithVideo, exportPath, {
+            bgmFile,
+            bgmVolume: body.bgm_volume ?? 0.12,
+            transition: body.transition || 'fade',
+            transitionDuration: body.transition_duration ?? 0.8,
+          });
+
+          console.log(`[OneClick] 完成: ${jobId} -> ${exportId}`);
+        } catch (err) {
+          console.error(`[OneClick] 失败: ${jobId}: ${err.message}`);
+        }
+      })();
+
+      return json(res, 200, {
+        job_id: jobId,
+        message: '一键生产已启动，正在进行配音+合成，完成后请在导出列表查看',
+        scenes_total: scenesWithVideo.length,
+        scenes_need_tts: scenesWithDialogue.length,
       });
     }
 

@@ -129,7 +129,8 @@
                 </select>
               </div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="tts-engine" style="font-size:13px;padding:4px 8px"><option value="edgetts">Edge TTS</option><option value="azure_ssml">Azure SSML</option><option value="siliconflow">硅基流动</option></select>
               <button class="btn btn-outline" onclick="doTTS()" id="btn-tts">生成配音</button>
               <span id="tts-status" style="font-size:13px;color:var(--text-3)"></span>
             </div>

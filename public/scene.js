@@ -270,6 +270,7 @@ async function doTTS() {
         dialogue,
         voice: document.getElementById('field-tts-voice').value,
         rate: document.getElementById('field-tts-rate').value,
+        engine: (document.getElementById('tts-engine') || {}).value || 'edgetts',
       }),
     });
 

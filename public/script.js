@@ -118,7 +118,8 @@ function renderEpisodes() {
           <div style="display:flex;gap:4px">
             <button class="btn btn-outline btn-sm" onclick="openAddSceneModal('${ep.id}')">+ 场景</button>
             <button class="btn btn-success btn-sm" onclick="batchGenerate('${ep.id}')">批量生成</button>
-            ${completedCount > 0 ? `<button class="btn btn-primary btn-sm" onclick="exportEpisode('${ep.id}')">导出整集</button>` : ''}
+            ${completedCount > 0 ? `<button class="btn btn-primary btn-sm" onclick="openExportModal('${ep.id}')">导出整集</button>
+            ${completedCount > 0 ? '<button class="btn btn-ai btn-sm" onclick="oneClickProduce(\'' + ep.id + '\')">⚡ 一键生产</button>' : ''}` : ''}
             <button class="btn btn-outline btn-sm" onclick="openEditEpisodeModal('${ep.id}')">编辑</button>
             <button class="btn btn-danger btn-sm" onclick="deleteEpisode('${ep.id}')">删除</button>
           </div>
@@ -449,3 +450,96 @@ setInterval(() => {
   const hasGenerating = currentScript.episodes?.some(ep => ep.scenes?.some(s => s.status === 'generating'));
   if (hasGenerating) loadScript();
 }, 10000);
+
+// ── 导出设置 ──
+let exportConfig = { bgm_type: 'auto', transition: 'fade', bgm_volume: 0.12 };
+let configLoaded = false;
+
+async function loadExportConfig() {
+  if (configLoaded) return;
+  try {
+    const cfg = await api('/api/config');
+    const sel = document.getElementById('export-transition');
+    if (sel && cfg.transitions) {
+      sel.innerHTML = cfg.transitions.map(t =>
+        `<option value="${t.value}" ${t.value === 'fade' ? 'selected' : ''}>${t.label}</option>`
+      ).join('');
+    }
+    configLoaded = true;
+  } catch {}
+}
+
+function openExportModal(epId) {
+  loadExportConfig();
+  document.getElementById('export-modal').classList.add('active');
+  document.getElementById('export-modal').dataset.epId = epId;
+}
+
+function closeExportModal() {
+  document.getElementById('export-modal').classList.remove('active');
+}
+
+async function confirmExport() {
+  const epId = document.getElementById('export-modal').dataset.epId;
+  closeExportModal();
+  const ep = currentScript.episodes.find(e => e.id === epId);
+  if (!ep) return;
+  const completed = ep.scenes.filter(s => s.status === 'completed').length;
+  if (!completed) { toast('没有已完成的场景', 'error'); return; }
+
+  const body = {
+    bgm_type: document.getElementById('export-bgm-type').value,
+    bgm_volume: parseFloat(document.getElementById('export-bgm-volume').value) || 0.12,
+    transition: document.getElementById('export-transition').value,
+    transition_duration: parseFloat(document.getElementById('export-transition-duration').value) || 0.8,
+  };
+
+  log('info', '导出', `开始拼接「${ep.title}」(BGM:${body.bgm_type}, 转场:${body.transition})...`);
+  try {
+    const r = await api(`/api/export/episode/${SCRIPT_ID}/${epId}`, { method: 'POST', body: JSON.stringify(body) });
+    if (r.status === 'processing') {
+      toast('视频合成中（含BGM+转场）...');
+      const checkInterval = setInterval(async () => {
+        try {
+          const status = await api(r.check_url);
+          if (status.status === 'completed') {
+            clearInterval(checkInterval);
+            log('success', '导出', `「${ep.title}」合成完成`);
+            toast('导出完成，开始下载');
+            window.open(status.download_url, '_blank');
+          }
+        } catch {}
+      }, 3000);
+      setTimeout(() => clearInterval(checkInterval), 120000);
+    }
+  } catch (err) { log('error', '导出', `导出失败: ${err.message}`); toast(err.message, 'error'); }
+}
+
+// 音量滑块实时更新
+document.addEventListener('DOMContentLoaded', () => {
+  const volSlider = document.getElementById('export-bgm-volume');
+  const volLabel = document.getElementById('bgm-volume-label');
+  if (volSlider && volLabel) {
+    volSlider.addEventListener('input', () => {
+      volLabel.textContent = Math.round(volSlider.value * 100) + '%';
+    });
+  }
+});
+
+
+// ── 一键生产 ──
+async function oneClickProduce(epId) {
+  const ep = currentScript.episodes.find(e => e.id === epId);
+  if (!ep) return;
+  const completed = ep.scenes.filter(s => s.status === 'completed').length;
+  const withDialogue = ep.scenes.filter(s => s.status === 'completed' && s.dialogue).length;
+  if (!completed) { toast('没有已完成的场景', 'error'); return; }
+  if (!confirm(`将为 ${withDialogue} 个场景自动配音 + 合成视频（含BGM+转场），确定？`)) return;
+
+  log('info', '一键生产', `启动「${ep.title}」全自动流水线...`);
+  try {
+    const r = await api(`/api/scripts/${SCRIPT_ID}/episodes/${epId}/one-click`, { method: 'POST' });
+    log('success', '一键生产', `已启动：${r.scenes_total} 个场景，${r.scenes_need_tts} 个需配音`);
+    toast('一键生产已启动，请等待完成后在导出列表查看');
+  } catch (err) { log('error', '一键生产', `失败: ${err.message}`); toast(err.message, 'error'); }
+}
