@@ -96,6 +96,7 @@
           <div class="form-group">
             <label>生成提示词</label>
             <textarea id="field-prompt" placeholder="详细的视频生成提示词..." style="min-height:120px"></textarea>
+          <div style="text-align:right;font-size:12px;color:var(--text-3);margin-top:2px"><span id="prompt-count">0</span> 字</div>
           </div>
           <div class="form-group">
             <label>参考图片 URL (每行一个)</label>
@@ -168,7 +169,8 @@
               <strong>错误:</strong> <span id="error-msg"></span>
             </div>
           </div>
-          <div style="margin-top:12px;display:flex;gap:8px" id="action-buttons"></div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="action-buttons"></div>
+          <div id="poll-hint" style="font-size:12px;color:var(--text-3);margin-top:8px;display:none">⏱ 正在自动刷新状态...</div>
         </div>
       </div>
     </div>

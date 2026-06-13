@@ -265,6 +265,19 @@ tr:hover td { background: var(--bg); }
   padding: 40px; font-size: 13px;
 }
 
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* ── Tooltip (native title fallback) ── */
+[title] { cursor: help; }
+
+/* ── Selection ── */
+::selection { background: var(--brand-bg); color: var(--brand); }
+
+
 @media (max-width: 768px) {
   .container { padding: 12px; }
   .card-grid { grid-template-columns: 1fr; }

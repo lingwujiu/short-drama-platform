@@ -329,3 +329,11 @@ async function doRetry() {
 // 初始化
 loadVoices();
 loadScene();
+
+// prompt 字数统计
+const promptEl = document.getElementById('field-prompt');
+const promptCount = document.getElementById('prompt-count');
+if (promptEl && promptCount) {
+  promptEl.addEventListener('input', () => { promptCount.textContent = promptEl.value.length; });
+  promptCount.textContent = promptEl.value.length;
+}

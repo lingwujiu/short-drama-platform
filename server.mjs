@@ -14,6 +14,7 @@ import {
   handleUploadVideo, handleUploadAudio,
   handleListLocalVideos, handleDeleteLocalVideo, handleServeUploadedMedia,
 } from './workbench-api.mjs';
+import { createHappyHorseTaskDirect, queryHappyHorseTaskDirect } from '/Users/lingwujiu/seedance-lan-web-github/happy-house-backend.mjs';
 import { generateTTS, generateTTSMulti, getTTSAudioPath, getTTSSrtPath, readSrtContent, assignVoiceByGender, TTS_ENGINES, VOICES, RATE_PRESETS } from './tts-service.mjs';
 import { pickBgmFile, listBgmFiles, TRANSITIONS, composeWithBgmAndTransition, buildSubtitleStyle } from './video-enhance.mjs';
 
@@ -46,6 +47,43 @@ const ARK_MODEL = process.env.ARK_MODEL || 'doubao-1-5-thinking-pro-250415';
 
 // 初始化集成的工作台
 initWorkbench();
+
+// ── 带超时的 fetch ────────────────────────────────────────
+function fetchWithTimeout(url, opts = {}, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...opts, signal: controller.signal })
+    .finally(() => clearTimeout(timer));
+}
+
+// ── generating 状态超时保护（超过 10 分钟自动标记 failed）──
+function cleanupStaleGeneratings() {
+  const MAX_GENERATING_MS = 10 * 60 * 1000;
+  const files = readdirSync(scriptsDir).filter(f => f.endsWith('.json'));
+  let cleaned = 0;
+  for (const f of files) {
+    const script = readJsonFile(join(scriptsDir, f));
+    if (!script) continue;
+    let dirty = false;
+    for (const ep of script.episodes || []) {
+      for (const scn of ep.scenes || []) {
+        if (scn.status === 'generating' && scn.updated_at) {
+          const elapsed = Date.now() - new Date(scn.updated_at).getTime();
+          if (elapsed > MAX_GENERATING_MS) {
+            scn.status = 'failed';
+            scn.error = '生成超时（超过10分钟）';
+            dirty = true;
+            cleaned++;
+          }
+        }
+      }
+    }
+    if (dirty) { script.updated_at = now(); saveScript(script); }
+  }
+  if (cleaned) console.log(`[Cleanup] 已清理 ${cleaned} 个超时的 generating 场景`);
+}
+
+
 const __dirname = import.meta.dirname;
 const publicDir = join(__dirname, 'public');
 const scriptsDir = join(__dirname, 'data', 'scripts');
@@ -54,6 +92,10 @@ const exportsDir = join(__dirname, 'data', 'exports');
 for (const dir of [scriptsDir, exportsDir]) {
   mkdirSync(dir, { recursive: true });
 }
+
+// 每 2 分钟检查一次超时的 generating 场景
+setInterval(cleanupStaleGeneratings, 2 * 60 * 1000);
+cleanupStaleGeneratings();
 
 // ── 工具函数 ─────────────────────────────────────────────
 function json(res, status, data) {
@@ -66,10 +108,11 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (c) => chunks.push(c));
+    let totalSize = 0;
+    req.on('data', (c) => { totalSize += c.length; if (totalSize > maxBytes) { reject(new Error('请求体过大')); req.destroy(); return; } chunks.push(c); });
     req.on('end', () => {
       try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf-8'))); }
       catch { reject(new Error('Invalid JSON')); }
@@ -342,14 +385,9 @@ async function concatVideosWithTTS(scenes, outputPath, options = {}) {
 // ── 直接调用 Ark API（已集成工作台）──────────────────────
 async function createTaskOnWorkbench(scene) {
   if (scene.engine === 'happyhorse') {
-    // Happy Horse 走独立的后端，通过 mock HTTP 调用
+    // Happy Horse 直接调用上游 API，避免 fetch self 死锁
     const payload = buildUpstreamPayload(scene);
-    const resp = await fetch(`http://127.0.0.1:${PORT}/api/happy-house/tasks`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    return resp.json();
+    return await createHappyHorseTaskDirect(payload, 25000);
   }
   const payload = buildUpstreamPayload(scene);
   return createTaskDirect(payload);
@@ -357,8 +395,7 @@ async function createTaskOnWorkbench(scene) {
 
 async function queryTaskOnWorkbench(taskId, engine) {
   if (engine === 'happyhorse') {
-    const resp = await fetch(`http://127.0.0.1:${PORT}/api/happy-house/tasks/${taskId}`);
-    return resp.json();
+    return await queryHappyHorseTaskDirect(taskId);
   }
   return queryTaskDirect(taskId);
 }
@@ -829,13 +866,20 @@ ${charList}
       createTaskOnWorkbench(scene).then(result => {
         const fresh = getScript(params.id); if (!fresh) return;
         const f = findScene(fresh, params.scnId); if (!f) return;
-        if (result.id || result.task_id) f.scene.task_id = result.id || result.task_id;
-        else { f.scene.status = 'failed'; f.scene.error = result.error || JSON.stringify(result); }
+        if (result.id || result.task_id) {
+          f.scene.task_id = result.id || result.task_id;
+        } else {
+          // API 调用失败，回滚状态
+          f.scene.status = 'failed';
+          f.scene.error = result.error || JSON.stringify(result);
+        }
         fresh.updated_at = now(); saveScript(fresh);
       }).catch(err => {
         const fresh = getScript(params.id); if (!fresh) return;
         const f = findScene(fresh, params.scnId); if (!f) return;
-        f.scene.status = 'failed'; f.scene.error = err.message;
+        // 异常时回滚状态
+        f.scene.status = 'failed';
+        f.scene.error = err.message;
         fresh.updated_at = now(); saveScript(fresh);
       });
       return json(res, 200, { ok: true, message: '已提交生成任务' });
